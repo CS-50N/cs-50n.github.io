@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>CS 50N: Can Computer Systems Keep Secrets?</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+    <div class="toolbar">
+        <a href="index.html"><button class="tab">Home</button></a>
+        <a href="overview.html"><button class="tab">Overview</button></a>
+        <a href="schedule.html"><button class="tab">Schedule</button></a>
+        <a href="presentations.html"><button class="tab">Presentations</button></a>
+    </div>
+        <div class="row">
+        <h1>CS 50N: Can Computer Systems Keep Secrets?</h1>
+        </div>
+        <div class="row">
+            <h3>Schedule</h3>
+            <p>Classes meet Mondays and Wednesdays, 3:00&ndash;4:20 PM, in Green Earth Sciences 150. The schedule is subject to change.</p>
+            <table>
+                <tr>
+                    <th style="width: 7rem;">Date</th>
+                    <th>Topic</th>
+                    <th>Reading</th>
+                </tr>
+                <tbody id="schedule-body"></tbody>
+            </table>
+            </div>
+
+<!-- =====================================================================
+     EDIT THE SCHEDULE HERE. Each class is one { ... } entry below.
+
+     Fields (all optional except date + topic):
+       date:      "Mon 1/4"
+       topic:     "Lecture topic"
+       italic:    true            // set only for entries like "No class"
+       pdf:       "lectures/lecture1.pdf"   // adds a [pdf] link after the topic
+       note:      "Guest speaker: Jane Doe"      // italic line under topic
+       due:       "Presentation due"             // bold line under topic
+
+       A reading is just ["Title", "url"]. A cell is a list of readings:
+       required:  [ ["Paper title", "https://..."], ["Another paper", "https://..."] ]
+       optional:  [ ... ]
+
+       Leave a field out (or use []) and its cell shows blank automatically.
+     ===================================================================== -->
+<script>
+const SCHEDULE = [
+  { date: "Mon 1/4",  topic: "Introduction" },
+  { date: "Wed 1/6",  topic: "Computer security today" },
+  { date: "Mon 1/11", topic: "History of cryptography I",
+    required: [["Snowden revelations", "https://blog.cryptographyengineering.com/2019/09/24/looking-back-at-the-snowden-revelations"]] },
+  { date: "Wed 1/13", topic: "History of cryptography II",
+    required: [["Keys under doormats", "https://dl.acm.org/doi/pdf/10.1145/2814825"]],
+    optional: [["The moral character of cryptographic work", "https://web.cs.ucdavis.edu/~rogaway/papers/moral-fn.pdf"]] },
+  { date: "Mon 1/18", topic: "No class (Martin Luther King Jr. Day)", italic: true },
+  { date: "Wed 1/20", topic: "Cryptography basics" },
+  { date: "Mon 1/25", topic: "HTTPS" },
+  { date: "Wed 1/27", topic: "Account security",
+    required: [
+      ["Account security blog post 1", "https://blog.mozilla.org/en/mozilla/password-security-part-ii/"],
+      ["Account security blog post 2", "https://blog.mozilla.org/en/mozilla/a-look-at-password-security-part-iii-more-secure-login-protocols/"],
+      ["Account security blog post 3", "https://blog.mozilla.org/en/mozilla/password-security-part-iv-webauthn/"],
+    ] },
+  { date: "Mon 2/1",  topic: "End-to-end encrypted messaging",
+    required: [["Forward secrecy for asynchronous messages", "https://signal.org/blog/asynchronous-security/"]] },
+  { date: "Wed 2/3",  topic: "Metadata-hiding messaging",
+    required: [["How does Tor really work", "https://skerritt.blog/how-does-tor-really-work/"]] },
+  { date: "Mon 2/8",  topic: "Hardware security" },
+  { date: "Wed 2/10", topic: "Computer History Museum" },
+  { date: "Mon 2/15", topic: "No class (Presidents' Day)", italic: true },
+  { date: "Wed 2/17", topic: "AI security I",
+    required: [["Adversarial examples", "https://karpathy.github.io/2015/03/30/breaking-convnets/"]] },
+  { date: "Mon 2/22", topic: "AI security II",
+    required: [["The lethal trifecta", "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"]] },
+  { date: "Wed 2/24", topic: "AI and cryptography",
+    required: [["AI and encryption", "https://www.nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html"]] },
+  { date: "Mon 3/1",  topic: "Research topics I" },
+  { date: "Wed 3/3",  topic: "Research topics II" },
+  { date: "Mon 3/8",  topic: "Final presentations I" },
+  { date: "Wed 3/10", topic: "Final presentations II" },
+];
+
+// ---------------------------------------------------------------------
+// Rendering. You normally do not need to touch anything below this line.
+// ---------------------------------------------------------------------
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function readingList(list) {
+  return (list || [])
+    .map(([title, url]) => `<a href="${esc(url)}">${esc(title)}</a>`)
+    .join("<br>\n");
+}
+
+function topicCell(row) {
+  let html = row.italic ? `<i>${esc(row.topic)}</i>` : esc(row.topic);
+  if (row.pdf) html += ` <a href="${esc(row.pdf)}">[pdf]</a>`;
+  if (row.note) html += `<br><i>${esc(row.note)}</i>`;
+  if (row.due) html += `<br><b>${esc(row.due)}</b>`;
+  return html;
+}
+
+function readingCell(row) {
+  const parts = [];
+  if (row.required && row.required.length) parts.push(readingList(row.required));
+  if (row.optional && row.optional.length) parts.push("<i>Optional:</i> " + readingList(row.optional));
+  return parts.length ? parts.join("<br>\n") : "&nbsp;";
+}
+
+(function renderSchedule() {
+  const body = document.getElementById("schedule-body");
+  body.innerHTML = SCHEDULE.map(row => `
+    <tr>
+      <td>${esc(row.date)}</td>
+      <td>${topicCell(row)}</td>
+      <td>${readingCell(row)}</td>
+    </tr>`).join("");
+})();
+</script>
+</body>
+</html>
